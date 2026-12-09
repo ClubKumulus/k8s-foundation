@@ -7,7 +7,7 @@ resources:
   - resources/policies.yaml
   - resources/secret-engine.yaml
   - resources/password-policy.yaml
-  - resources/github-secret-engine.yaml
+#  - resources/github-secret-engine.yaml # TODO (#9)
 
 helmCharts:
   - name: vault

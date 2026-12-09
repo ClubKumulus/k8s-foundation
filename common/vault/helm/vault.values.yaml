@@ -1,8 +1,4 @@
 server:
-  image:
-    tag: "v0.1.2"
-    pullPolicy: IfNotPresent
-
   dataStorage:
     size: 8Gi
     mountPath: "/vault/data"
@@ -17,7 +13,6 @@ server:
     enabled: true
     config: |
       ui = true
-      plugin_directory = "/vault/plugins"
       log_requests_level = "debug"
       log_level = "debug"
       listener "tcp" {
