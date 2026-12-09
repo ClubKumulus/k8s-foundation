@@ -30,7 +30,6 @@ spec:
           recurse: true
           include: "{*.argoapp.yaml,*.argoapp.yml}"
       syncPolicy:
-        preserveResourcesOnDeletion: true
         automated:
           selfHeal: true
           prune: true
