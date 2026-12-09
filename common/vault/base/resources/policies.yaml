@@ -1,0 +1,105 @@
+apiVersion: redhatcop.redhat.io/v1alpha1
+kind: Policy
+metadata:
+  name: common
+spec:
+  authentication:
+    path: kubernetes
+    role: config-admin
+  policy: |
+    # create secrets
+    path "kv-shared/data/everyone/*" {
+      capabilities = [ "read" ]
+    }
+
+    # generate new password from password policy
+    path "sys/policies/password/+/generate" {
+      capabilities = [ "read" ]
+    }
+---
+apiVersion: redhatcop.redhat.io/v1alpha1
+kind: Policy
+metadata:
+  name: config-admin
+spec:
+  authentication:
+    path: kubernetes
+    role: config-admin
+  policy: |
+    path "sys/*" {
+      capabilities =  ["create", "read", "update", "delete", "list", "sudo"]
+    }
+
+    path "identity/*" {
+      capabilities =  ["create", "read", "update", "delete", "list", "sudo"]
+    }
+
+    path "auth/*" {
+      capabilities =  ["create", "read", "update", "delete", "list", "sudo"]
+    }
+
+    # TODO (#9)
+    path "github/*" {
+      capabilities =  ["create", "read", "update", "delete", "list", "sudo"]
+    }
+
+    path "kv-system/*" {
+      capabilities =  ["create", "read", "update", "delete", "list", "sudo"]
+    }
+
+    path "kv-v2/*" {
+      capabilities =  ["create", "read", "update", "delete", "list", "sudo"]
+    }
+
+    path "kv/*" {
+      capabilities =  ["create", "read", "update", "delete", "list", "sudo"]
+    }
+---
+apiVersion: redhatcop.redhat.io/v1alpha1
+kind: Policy
+metadata:
+  name: secret-reader
+spec:
+  authentication:
+    path: kubernetes
+    role: config-admin
+  policy: |
+    # read secrets scoped to service account namespace and name
+    path "kv/data/{{identity.entity.aliases.${auth/kubernetes/@accessor}.metadata.service_account_namespace}}/{{identity.entity.aliases.${auth/kubernetes/@accessor}.metadata.service_account_name}}/*" {
+      capabilities = [ "read" ]
+    }
+
+    # read github tokens scoped to namespace
+    path "github/token/{{identity.entity.aliases.${auth/kubernetes/@accessor}.metadata.service_account_namespace}}" {
+      capabilities =  [ "read" ]
+    }
+
+    # read shared default passwords
+    path "kv-system/default_passwords/*" {
+      capabilities = [ "read" ]
+    }
+---
+apiVersion: redhatcop.redhat.io/v1alpha1
+kind: Policy
+metadata:
+  name: secret-writer
+spec:
+  authentication:
+    path: kubernetes
+    role: config-admin
+  policy: |
+    # create/update secrets scoped to service account namespace and name
+    path "kv/data/{{identity.entity.aliases.${auth/kubernetes/@accessor}.metadata.service_account_namespace}}/{{identity.entity.aliases.${auth/kubernetes/@accessor}.metadata.service_account_name}}/*" {
+      capabilities = [ "create", "update", "delete" ]
+    }
+
+    # metadata access (REQUIRED for delete/reconcile)
+    path "kv/metadata/{{identity.entity.aliases.${auth/kubernetes/@accessor}.metadata.service_account_namespace}}/{{identity.entity.aliases.${auth/kubernetes/@accessor}.metadata.service_account_name}}/*" {
+      capabilities = [ "read", "delete", "list" ]
+    }
+
+    # generate new password from password policy
+    path "sys/policies/password/+/generate" {
+      capabilities = [ "read" ]
+    }
+---
