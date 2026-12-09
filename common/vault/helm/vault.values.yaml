@@ -6,13 +6,11 @@ server:
   dataStorage:
     size: 8Gi
     mountPath: "/vault/data"
-    storageClass: cephfs
     accessMode: ReadWriteOnce
 
   auditStorage:
     size: 4Gi
     mountPath: "/vault/audit"
-    storageClass: cephfs
     accessMode: ReadWriteOnce
 
   standalone:
