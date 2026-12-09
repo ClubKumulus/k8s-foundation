@@ -25,7 +25,7 @@ spec:
       source:
         repoURL: https://github.com/ClubKumulus/k8s-foundation.git
         targetRevision: HEAD
-        path: common/vault/overlays/{{.name}}
+        path: common/vault/
       syncPolicy:
         automated:
           selfHeal: true
