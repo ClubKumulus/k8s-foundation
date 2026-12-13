@@ -6,6 +6,17 @@ resources:
   - https://raw.githubusercontent.com/rancher/local-path-provisioner/v0.0.38/deploy/local-path-storage.yaml
 
 patches:
+  # local-path-provisioner creates helper Pods with hostPath volumes to set up
+  # the directory on the target node. PodSecurity Admission (baseline) rejects
+  # those Pods, so this namespace must allow privileged workloads.
+  - target:
+      kind: Namespace
+      name: local-path-storage
+    patch: |-
+      - op: add
+        path: /metadata/labels
+        value:
+          pod-security.kubernetes.io/enforce: privileged
   # Talos mounts /opt read-only; use the writable /var/mnt instead.
   - target:
       kind: ConfigMap
