@@ -1,4 +1,8 @@
 server:
+  # No storageClass here on purpose: StatefulSet volumeClaimTemplates are immutable
+  # in Kubernetes, so setting it would make Argo CD fail to sync the existing
+  # StatefulSet. The local-path StorageClass is installed as the cluster default
+  # (see common/local-path-provisioner) and defaults these PVCs on creation.
   dataStorage:
     size: 8Gi
     mountPath: "/vault/data"
