@@ -1,0 +1,35 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  # Upstream static manifest: namespace, RBAC, Deployment, StorageClass and ConfigMap.
+  - https://raw.githubusercontent.com/rancher/local-path-provisioner/v0.0.38/deploy/local-path-storage.yaml
+
+patches:
+  # Talos mounts /opt read-only; use the writable /var/mnt instead.
+  - target:
+      kind: ConfigMap
+      name: local-path-config
+      namespace: local-path-storage
+    patch: |-
+      - op: replace
+        path: /data/config.json
+        value: |-
+          {
+            "nodePathMap": [
+              {
+                "node": "DEFAULT_PATH_FOR_NON_LISTED_NODES",
+                "paths": ["/var/mnt/local-path-provisioner"]
+              }
+            ]
+          }
+  # Make local-path the default so PVCs without an explicit storageClass
+  # (e.g. Vault's StatefulSet, whose volumeClaimTemplates are immutable) bind.
+  - target:
+      kind: StorageClass
+      name: local-path
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          storageclass.kubernetes.io/is-default-class: "true"
