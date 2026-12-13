@@ -30,10 +30,10 @@ spec:
           repoURL: https://charts.jetstack.io
           targetRevision: v1.21.3
         - repoURL: 'https://github.com/ClubKumulus/k8s-foundation.git'
-          targetRevision: master
+          targetRevision: main
           ref: values
         - repoURL: 'https://github.com/ClubKumulus/k8s-foundation.git'
-          targetRevision: master
+          targetRevision: main
           path: common/cert-manager/issuers
       syncPolicy:
         automated:
