@@ -38,7 +38,7 @@ spec:
               domainFilters:
                 - kumulus.club
         - repoURL: 'https://github.com/ClubKumulus/k8s-foundation.git'
-          targetRevision: master
+          targetRevision: main
           ref: values
       syncPolicy:
         automated:
